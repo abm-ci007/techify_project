@@ -1,189 +1,197 @@
-
 import React, { useState, useEffect } from 'react';
 import { Lang, Theme, InstructorDashboardData } from '../../types';
 import { api } from '../../api/client';
-import { Card, Button } from '../../components/UI';
-import { Reveal } from '../../components/Reveal';
-import { DollarSign, Users, Star, Trophy, TrendingUp, Plus, BookOpen, Video, ArrowRight, UserPlus, Wallet, CreditCard, Clock, FileCheck } from 'lucide-react';
-import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
+import { 
+  DollarSign, Users, Star, Plus, ArrowUpRight, 
+  Activity, Fingerprint, Orbit, Cpu, Globe, 
+  Lock, Zap, LayoutGrid, ScanEye
+} from 'lucide-react';
+import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip } from 'recharts';
+import { motion, AnimatePresence } from 'framer-motion';
 
 const InstructorDashboard: React.FC<{ lang: Lang, theme: Theme }> = ({ lang, theme }) => {
   const [data, setData] = useState<InstructorDashboardData | null>(null);
-  const [wallet, setWallet] = useState<any>(null);
-  const [tab, setTab] = useState<'stats' | 'wallet'>('stats');
-
+  const [tab, setTab] = useState<'core' | 'vault'>('core');
   const isEn = lang === 'en';
 
-//   useEffect(() => {
-//     api.courses.getInstructorDashboard().then(setData).catch(console.error);
-//     api.instructor.getWalletData().then(setWallet).catch(console.error);
-//   }, []);
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const dashboardData = await api.courses.getInstructorDashboard();
+        setData(dashboardData);
+      } catch (error) { console.error('Royal Sync Error', error); }
+    };
+    fetchData();
+  }, []);
 
-// Update InstructorDashboard.tsx
-useEffect(() => {
-  const fetchData = async () => {
-    try {
-      console.log('Fetching instructor dashboard...');
-      const dashboardData = await api.courses.getInstructorDashboard();
-      console.log('Dashboard data:', dashboardData);
-      setData(dashboardData);
-    } catch (error: any) {
-      console.error('Dashboard error:', error);
-      console.error('Error response:', error.response?.data);
-      console.error('Error status:', error.response?.status);
-    }
-
-    try {
-      console.log('Fetching wallet data...');
-      const walletData = await api.instructor.getWalletData();
-      console.log('Wallet data:', walletData);
-      setWallet(walletData);
-    } catch (error: any) {
-      console.error('Wallet error:', error);
-      console.error('Error response:', error.response?.data);
-    }
-  };
-
-  fetchData();
-}, []);
-  if (!data || !data.stats) return <div className="pt-32 text-center text-slate-900 dark:text-white transition-all">Establishing Secure Connection...</div>;
+  if (!data) return (
+    // Background: Navy | Accent: Gold
+    <div className="h-screen bg-[#002366] flex items-center justify-center overflow-hidden">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-[#FFD700]/20 via-transparent to-transparent animate-pulse" />
+      <div className="relative flex flex-col items-center">
+        <motion.div animate={{ rotate: 360, scale: [1, 1.2, 1] }} transition={{ duration: 3, repeat: Infinity }} className="w-16 h-16 border-t-2 border-r-2 border-[#FFD700] rounded-full shadow-[0_0_50px_rgba(255,215,0,0.4)]" />
+        <span className="mt-8 text-[9px] font-black tracking-[1em] text-[#FFD700] uppercase animate-pulse">Authenticating</span>
+      </div>
+    </div>
+  );
 
   return (
-    <div className="pb-10 pt-32 sm:pt-40 px-4 lg:px-8 max-w-7xl mx-auto min-h-screen">
-      <Reveal>
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
-           <div>
-             <h1 className="text-3xl font-bold text-slate-900 dark:text-white">{isEn ? "Instructor Portal" : "بوابة المدرب"}</h1>
-             <div className="flex gap-4 mt-2">
-                <button onClick={() => setTab('stats')} className={`text-xs font-bold uppercase tracking-widest ${tab === 'stats' ? 'text-primary' : 'text-slate-500'}`}>{isEn ? 'Overview' : 'نظرة عامة'}</button>
-                <button onClick={() => setTab('wallet')} className={`text-xs font-bold uppercase tracking-widest ${tab === 'wallet' ? 'text-primary' : 'text-slate-500'}`}>{isEn ? 'Wallet' : 'المحفظة'}</button>
-             </div>
-           </div>
-           <Button className="shadow-neon">
-             <Plus size={18} /> {isEn ? "New Course" : "كورس جديد"}
-           </Button>
-        </div>
-      </Reveal>
+    // Base: Navy | Text: Peach
+    <div className={`min-h-screen bg-[#002366] text-[#FFDAB9] overflow-x-hidden ${!isEn ? 'rtl' : ''}`}>
+      
+      {/* Cinematic Luxury Background */}
+      <div className="fixed inset-0 pointer-events-none">
+        {/* Gold Glow */}
+        <div className="absolute top-[-20%] left-[-10%] w-[70%] h-[70%] bg-[#FFD700]/10 blur-[150px] rounded-full mix-blend-screen animate-pulse" />
+        {/* Warm Brown/Leather Glow */}
+        <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-[#8B4513]/20 blur-[150px] rounded-full mix-blend-screen" />
+        <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-10 brightness-100 contrast-150" />
+        {/* Grid lines: Faint Gold */}
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#FFD70008_1px,transparent_1px),linear-gradient(to_bottom,#FFD70008_1px,transparent_1px)] bg-[size:60px_60px]" />
+      </div>
 
-      {tab === 'stats' ? (
-          <>
-            <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mb-8">
-                {[
-                { label: isEn ? 'Earnings' : 'الأرباح', value: `$${data?.stats?.total_earnings || 0}`, icon: DollarSign, color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
-                { label: isEn ? 'Students' : 'الطلاب', value: data?.stats?.total_students || 0, icon: Users, color: 'text-blue-500', bg: 'bg-blue-500/10' },
-                { label: isEn ? 'Courses' : 'الكورسات', value: data?.stats?.total_courses || 0, icon: BookOpen, color: 'text-primary', bg: 'bg-primary/10' },
-                { label: isEn ? 'Lessons' : 'الدروس', value: data?.stats?.total_lessons || 0, icon: Video, color: 'text-indigo-500', bg: 'bg-indigo-500/10' },
-                { label: isEn ? 'Rating' : 'التقييم', value: data?.stats?.average_rating || 0, icon: Star, color: 'text-amber-500', bg: 'bg-amber-500/10' },
-                { label: isEn ? 'Pending' : 'معلق', value: `$${data?.stats?.pending_payouts || 0}`, icon: Wallet, color: 'text-purple-500', bg: 'bg-purple-500/10' },
-                ].map((stat, i) => (
-                <Reveal key={i} delay={i * 0.05} width="100%">
-                    <Card className="h-full flex flex-col justify-center border-none shadow-sm hover:shadow-md transition-all">
-                    <div className={`w-8 h-8 ${stat.bg} ${stat.color} rounded-lg flex items-center justify-center mb-2`}><stat.icon size={16} /></div>
-                    <h3 className="font-bold text-slate-900 dark:text-white text-lg">{stat.value}</h3>
-                    <p className="text-[9px] text-slate-500 uppercase font-bold mt-1">{stat.label}</p>
-                    </Card>
-                </Reveal>
-                ))}
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <div className="lg:col-span-2 space-y-8">
-                   <Card className="h-[400px] !p-6">
-                      <div className="flex justify-between items-center mb-6">
-                         <h3 className="font-bold text-slate-900 dark:text-white flex gap-2 items-center"><TrendingUp size={18} className="text-primary"/> {isEn ? "Performance" : "الأداء"}</h3>
-                      </div>
-                      <div className="h-[300px]">
-                        <ResponsiveContainer width="100%" height="100%">
-                            <AreaChart data={data.revenue_trend}>
-                                <XAxis dataKey="date" hide />
-                                <Tooltip contentStyle={{ borderRadius: '12px' }} />
-                                <Area type="monotone" dataKey="amount" stroke="#4BC594" fill="#4BC59422" strokeWidth={3} />
-                            </AreaChart>
-                        </ResponsiveContainer>
-                      </div>
-                   </Card>
-
-                   {/* Pending Assessments Section */}
-                    <Card className="!p-6">
-                        <h3 className="font-bold text-slate-900 dark:text-white mb-6 flex items-center gap-2"><Clock size={18} className="text-orange-500"/> {isEn ? "Pending Assessments" : "التقييمات المعلقة"}</h3>
-                        <div className="space-y-4">
-                            {data.pending_assignments && data.pending_assignments.length > 0 ? (
-                                data.pending_assignments.map((task: any) => (
-                                    <div key={task.id} className="p-4 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/10 hover:border-orange-500/50 transition-colors">
-                                        <div className="flex justify-between items-start gap-3">
-                                            <div className="flex-1 min-w-0">
-                                                <h4 className="font-bold text-sm text-slate-900 dark:text-white truncate">{task.title}</h4>
-                                                <p className="text-[10px] text-slate-500 mt-1">{task.student_name}</p>
-                                                <p className="text-[9px] text-slate-400 mt-1">{task.course_title}</p>
-                                                <p className="text-[10px] text-slate-500 mt-2">{isEn ? 'Score' : 'الدرجة'}: {task.score}%</p>
-                                                <p className="text-[9px] text-slate-400 mt-1">{task.date}</p>
-                                            </div>
-                                            <Button className="!py-1.5 !px-3 text-[10px] whitespace-nowrap flex-shrink-0">{isEn ? 'Review' : 'مراجعة'}</Button>
-                                        </div>
-                                    </div>
-                                ))
-                            ) : (
-                                <div className="p-8 text-center text-slate-500 dark:text-slate-400">
-                                    <p className="text-sm">{isEn ? 'No pending assessments' : 'لا توجد تقييمات معلقة'}</p>
-                                </div>
-                            )}
-                        </div>
-                    </Card>
-                </div>
-
-                <div className="lg:col-span-1">
-                   <Card className="h-full !p-0 overflow-hidden flex flex-col">
-                      <div className="p-6 border-b border-slate-100 dark:border-white/10 bg-slate-50 dark:bg-black/20 font-bold flex items-center gap-2"><UserPlus size={18} className="text-primary" /> {isEn ? "Latest Students" : "أحدث الطلاب"}</div>
-                      <div className="flex-1 overflow-y-auto p-2">
-                         {data.latest_enrollments.map((e, idx) => (
-                            <div key={idx} className="p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-white/5 flex items-center gap-3">
-                               <div className="w-8 h-8 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold text-xs">{e.student_name.charAt(0)}</div>
-                               <div className="flex-1 min-w-0"><h4 className="font-bold text-xs truncate">{e.student_name}</h4><p className="text-[9px] text-slate-500 truncate">{e.course_title}</p></div>
-                            </div>
-                         ))}
-                      </div>
-                   </Card>
-                </div>
-            </div>
-          </>
-      ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 animate-in slide-in-from-bottom-4">
-              <div className="lg:col-span-4">
-                 <Card className="!p-8 bg-gradient-to-br from-primary to-emerald-900 text-white border-none shadow-xl shadow-primary/20">
-                    <div className="flex justify-between items-start mb-10">
-                       <Wallet size={32} className="opacity-80" />
-                       <CreditCard size={24} className="opacity-50" />
-                    </div>
-                    <p className="text-xs uppercase font-bold tracking-widest opacity-70 mb-2">{isEn ? 'Current Balance' : 'الرصيد الحالي'}</p>
-                    <h2 className="text-4xl font-bold mb-8">${wallet?.balance.toLocaleString()}</h2>
-                    <Button variant="outline" className="w-full !bg-white/10 !border-white/20 text-white hover:!bg-white hover:!text-primary">
-                       Request Payout
-                    </Button>
-                 </Card>
+      <div className="relative z-10 max-w-[1800px] mx-auto px-8 lg:px-20 py-12">
+        
+        {/* Superior HUD Header */}
+        <header className="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-24 gap-12">
+          <div className="space-y-6">
+            <div className="flex items-center gap-4 group">
+              <div className="w-10 h-10 bg-[#FFD700]/10 rounded-full flex items-center justify-center border border-[#FFD700]/30 group-hover:scale-110 transition-transform shadow-[0_0_20px_rgba(255,215,0,0.2)]">
+                <ScanEye size={18} className="text-[#FFD700]" />
               </div>
-              <div className="lg:col-span-8">
-                 <Card className="h-full">
-                    <h3 className="font-bold text-slate-900 dark:text-white mb-6">{isEn ? 'Transaction History' : 'سجل العمليات'}</h3>
-                    <div className="space-y-4">
-                       {wallet?.history.map((h: any) => (
-                          <div key={h.id} className="flex justify-between items-center p-4 border-b border-slate-100 dark:border-white/5 last:border-0">
-                             <div className="flex gap-4 items-center">
-                                <div className={`w-10 h-10 rounded-full flex items-center justify-center ${h.amount > 0 ? 'bg-emerald-500/10 text-emerald-500' : 'bg-red-500/10 text-red-500'}`}>
-                                   {h.amount > 0 ? <TrendingUp size={18}/> : <ArrowRight size={18} className="rotate-90"/>}
-                                </div>
-                                <div>
-                                   <p className="font-bold text-sm text-slate-900 dark:text-white">{h.type} - {h.course || 'Withdrawal'}</p>
-                                   <p className="text-[10px] text-slate-500">{h.date}</p>
-                                </div>
-                             </div>
-                             <span className={`font-bold ${h.amount > 0 ? 'text-emerald-500' : 'text-red-500'}`}>{h.amount > 0 ? '+' : ''}{h.amount}</span>
-                          </div>
-                       ))}
-                    </div>
-                 </Card>
-              </div>
+              <p className="text-[10px] font-black tracking-[0.6em] text-[#FFDAB9]/60 uppercase">Executive Suite</p>
+            </div>
+            <h1 className="text-8xl lg:text-[11rem] font-black tracking-[[-0.08em]] leading-[0.8] italic uppercase text-[#FFDAB9]">
+              {isEn ? "Teachify" : "القمة"}<span className="text-[#FFD700] not-italic">.</span>
+            </h1>
           </div>
-      )}
+
+          <div className="flex flex-col items-end gap-10">
+            {/* Tabs: Navy Background, Gold Active */}
+            <div className="flex bg-[#001b4d] p-2 rounded-2xl border border-[#FFD700]/10 backdrop-blur-3xl shadow-2xl">
+              {['core', 'vault'].map((t) => (
+                <button 
+                  key={t} onClick={() => setTab(t as any)}
+                  className={`px-14 py-4 rounded-xl text-[0px] font-black uppercase tracking-[0.4em] transition-all duration-1000 ${tab === t ? 'bg-[#FFD700] text-[#002366] shadow-[0_0_40px_rgba(255,215,0,0.4)]' : 'text-[#FFDAB9]/50 hover:text-[#FFD700]'}`}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+            <div className="text-right">
+              <p className="text-[9px] font-bold text-[#FFDAB9]/60 uppercase tracking-widest mb-1">Session Duration</p>
+              <p className="text-xl font-mono text-[#FFD700]">04:22:18:09</p>
+            </div>
+          </div>
+        </header>
+
+        <AnimatePresence mode="wait">
+          {tab === 'core' ? (
+            <motion.div 
+              key="core" initial={{ opacity: 0, scale: 1.1 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }}
+              className="grid grid-cols-1 lg:grid-cols-12 gap-8"
+            >
+              
+              {/* The "Power Cell" - Revenue Display */}
+              <div className="lg:col-span-9 bg-[#001b4d]/40 border border-[#FFD700]/10 rounded-[4rem] p-16 backdrop-blur-3xl relative overflow-hidden group">
+                {/* Hover Effect: Gold Gradient */}
+                <div className="absolute top-0 right-0 w-full h-full bg-gradient-to-br from-[#FFD700]/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-1000" />
+                
+                <div className="flex justify-between items-end mb-20 relative z-10">
+                  <div className="space-y-6">
+                    <div className="flex items-center gap-3">
+                      <Zap size={14} className="text-[#FFD700]" />
+                      <span className="text-[11px] font-black text-[#FFDAB9]/60 uppercase tracking-[0.5em]">Net Liquidity Flow</span>
+                    </div>
+                    {/* Text: Peach/White blend */}
+                    <h2 className="text-[10rem] font-light tracking-tighter leading-none text-[#FFDAB9] italic">
+                      ${data.stats.total_earnings.toLocaleString()}
+                    </h2>
+                  </div>
+                  <div className="text-right pb-4">
+                     {/* Light Green for positive stat */}
+                     <p className="text-5xl font-black text-[#90EE90] tracking-tighter mb-2">+28.5%</p>
+                     <p className="text-[10px] font-bold text-[#FFDAB9]/50 uppercase tracking-[0.3em]">Quantum Growth</p>
+                  </div>
+                </div>
+
+                <div className="h-[50px] relative">
+                  <div className="absolute inset-0 bg-[#FFD700]/5 blur-[80px] rounded-full" />
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart data={data.revenue_trend}>
+                      <Tooltip content={() => null} />
+                      <Area 
+                        type="monotone" dataKey="amount" stroke="#FFD700" 
+                        strokeWidth={3} fill="transparent" 
+                        animationDuration={3000}
+                      />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+
+              {/* Action Stack */}
+              <div className="lg:col-span-3 flex flex-col gap-8">
+                {/* Deploy: Gold Background, Navy Text */}
+                <div className="flex-1 bg-[#FFD700] rounded-[3.5rem] p-12 text-[#002366] flex flex-col justify-between group cursor-pointer relative overflow-hidden transition-all duration-700 hover:shadow-[0_0_60px_rgba(255,215,0,0.5)]">
+                  <Plus size={40} strokeWidth={3} className="group-hover:rotate-180 transition-transform duration-1000" />
+                  <div>
+                    <h3 className="text-4xl font-black tracking-tighter leading-none mb-4 uppercase">{isEn ? "Deploy" : "إطلاق"}</h3>
+                    <p className="text-xs font-bold uppercase tracking-widest opacity-70 italic text-[#8B4513]">Initialize New Asset</p>
+                  </div>
+                </div>
+
+                {/* Live Stream: Dark Navy w/ Brown hint */}
+                <div className="flex-1 bg-[#001b4d] border border-[#FFD700]/10 rounded-[3.5rem] p-12 flex flex-col justify-between hover:bg-[#002366] transition-all">
+                  <div className="flex justify-between items-center">
+                    <Globe size={24} className="text-[#8B4513]" />
+                    <div className="flex gap-1 italic text-[10px] text-[#90EE90] font-black">LIVE STREAM</div>
+                  </div>
+                  <div>
+                    <h3 className="text-6xl font-black tracking-tighter italic text-[#FFDAB9]">{data.stats.total_students}</h3>
+                    <p className="text-[10px] font-black text-[#FFDAB9]/50 uppercase tracking-[0.4em]">{isEn ? "Global Reach" : "الانتشار العالمي"}</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Lower HUD Metrics */}
+              <div className="lg:col-span-4 bg-[#001b4d]/60 border border-[#FFD700]/10 rounded-[3rem] p-10 flex items-center justify-between group">
+                <div className="flex items-center gap-6">
+                  <div className="w-16 h-16 bg-[#FFD700]/10 rounded-2xl flex items-center justify-center text-[#FFD700] border border-[#FFD700]/20">
+                    <Star size={24} fill="currentColor" />
+                  </div>
+                  <div>
+                    <h4 className="text-4xl font-light tracking-tighter text-[#FFDAB9]">{data.stats.average_rating}</h4>
+                    <p className="text-[9px] font-black text-[#8B4513] uppercase tracking-widest">Prestige Score</p>
+                  </div>
+                </div>
+                <ArrowUpRight className="text-[#8B4513] group-hover:text-[#FFD700] transition-colors" />
+              </div>
+
+              <div className="lg:col-span-8 bg-[#001b4d] border border-[#FFD700]/10 rounded-[3rem] p-10 flex items-center justify-between overflow-hidden relative">
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_right,_#FFD70008,_transparent)]" />
+                <div className="flex items-center gap-10 relative z-10">
+                   <div className="flex -space-x-4">
+                     {[1,2,3,4].map(i => <div key={i} className="w-12 h-12 rounded-full bg-[#002366] border-2 border-[#8B4513]" />)}
+                   </div>
+                   <p className="text-xs font-bold text-[#FFDAB9]/60 uppercase tracking-[0.2em]">
+                     Latest <span className="text-[#FFD700]">Professional Admissions</span> detected in the last 2 minutes.
+                   </p>
+                </div>
+                <button className="bg-[#FFDAB9] text-[#002366] px-10 py-4 rounded-full text-[10px] font-black uppercase tracking-[0.3em] hover:scale-105 transition-transform">
+                  View Roster
+                </button>
+              </div>
+
+            </motion.div>
+          ) : (
+            <motion.div key="vault" initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0 }} className="p-20 text-center">
+               <Lock size={60} className="mx-auto mb-10 text-[#FFD700] animate-pulse" />
+               <h3 className="text-[12px] font-black tracking-[1.5em] uppercase text-[#FFDAB9]">Vault Encrypted</h3>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
     </div>
   );
 };

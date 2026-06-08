@@ -5,7 +5,6 @@ import Navbar from './Navbar';
 import Sidebar from './Sidebar';
 import SettingsModal from './SettingsModal';
 import AIAssistant from './AIAssistant';
-import StarField from './StarField';
 import { useIsMobile } from '../hooks/useIsMobile';
 
 interface LayoutProps {
@@ -54,20 +53,24 @@ const Layout: React.FC<LayoutProps> = ({
   const isEn = lang === 'en';
 
   return (
-    <div className={`min-h-screen font-sans selection:bg-eden-accent selection:text-eden-bg ${!isEn && lang === 'ar' ? 'rtl' : ''}`}>
-      {/* 1. Base Dark Layer */}
-      <div className="fixed inset-0 -z-30 bg-eden-bg" />
+    <div className={`min-h-screen font-sans selection:bg-blue-600/40 selection:text-white ${!isEn && lang === 'ar' ? 'rtl font-dubai' : ''} text-slate-200 antialiased overflow-x-hidden`}>
       
-      {/* 2. Organic Grain/Paper Layer */}
-      <div className="fixed inset-0 -z-20 paper-grain" />
+      {/* 🌑 The Deep Void: خلفية سوداء سينمائية عميقة */}
+      <div className="fixed inset-0 -z-40 bg-[#02040a]" /> 
       
-      {/* 3. Subtle Lighting Layer */}
-      <div className="fixed inset-0 -z-15 bg-obsidian-glow" />
+      {/* 🌌 Aurora Glows: توزيع إضاءة احترافي يعطي عمقاً للفراغ */}
+      <div className="fixed inset-0 -z-30 overflow-hidden pointer-events-none">
+        <div className="absolute top-[-20%] left-[-10%] w-[70%] h-[70%] rounded-full bg-blue-600/10 blur-[150px] animate-pulse" />
+        <div className="absolute bottom-[-20%] right-[-10%] w-[60%] h-[60%] rounded-full bg-indigo-600/5 blur-[150px]" />
+      </div>
 
-      {/* 4. Dot Grid Layer (Legacy) */}
-      <div className="fixed inset-0 -z-10 bg-eden-dots opacity-40" />
+      {/* 💎 Digital Grain: ملمس رقمي فخم يمنع الألوان من الظهور بشكل مسطح */}
+      <div className="fixed inset-0 -z-20 opacity-[0.15] pointer-events-none bg-[url('https://grainy-gradients.vercel.app/noise.svg')] mix-blend-overlay" />
 
-      <StarField theme="dark" />
+      {/* 🏗️ Grid Pattern: خطوط شبكية خافتة جداً تعطي طابعاً هندسياً تقنياً */}
+      <div className="fixed inset-0 -z-10 opacity-[0.03] pointer-events-none bg-[length:30px_30px] bg-[linear-gradient(to_right,#808080_1px,transparent_1px),linear-gradient(to_bottom,#808080_1px,transparent_1px)]" />
+
+      
 
       {showNav && (
         <>
@@ -111,19 +114,30 @@ const Layout: React.FC<LayoutProps> = ({
         </>
       )}
 
-      <main className={`relative z-0 transition-all duration-300 ${showNav ? 'lg:pl-72' : ''}`}>
+      {/* 🎭 High-End Page Transition: انتقال الصفحات بأسلوب آبل الحديث */}
+      <main className={`relative z-0 transition-all duration-700 cubic-bezier(0.2, 0.8, 0.2, 1) ${showNav ? 'lg:pl-72' : ''}`}>
         <AnimatePresence mode="wait">
           <motion.div 
             key={view}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.4, ease: [0.23, 1, 0.32, 1] }}
+            initial={{ opacity: 0, filter: 'blur(10px)', scale: 0.96, y: 20 }}
+            animate={{ opacity: 1, filter: 'blur(0px)', scale: 1, y: 0 }}
+            exit={{ opacity: 0, filter: 'blur(10px)', scale: 1.04, y: -20 }}
+            transition={{ 
+              duration: 0.6, 
+              ease: [0.16, 1, 0.3, 1] // Custom Expo Out ease
+            }}
+            className="w-full min-h-[calc(100-80px)]"
           >
-            {children}
+            {/* إضافة تباعد داخلي احترافي للمحتوى */}
+            <div className="max-w-[1600px] mx-auto p-6 md:p-10">
+              {children}
+            </div>
           </motion.div>
         </AnimatePresence>
       </main>
+
+      {/* ⚡ Global Accent Border: خط علوي نحيف جداً يعطي لمسة نهائية فاخرة */}
+      <div className="fixed top-0 left-0 right-0 h-[1px] bg-gradient-to-right from-transparent via-blue-500/50 to-transparent z-[100]" />
     </div>
   );
 };

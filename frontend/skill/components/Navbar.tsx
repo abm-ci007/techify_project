@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
-  Bell, ShoppingCart, Menu, Settings, User as UserIcon, Search, HelpCircle, Heart, Check
+  Bell, ShoppingCart, Menu, Settings, User as UserIcon, HelpCircle, Heart, Check
 } from 'lucide-react';
 import { Theme, Lang, ViewMode, Notification, User } from '../types';
 import { api } from '../api/client';
@@ -79,7 +79,7 @@ const Navbar: React.FC<NavbarProps> = ({
   };
 
   return (
-    <nav className="fixed top-0 left-0 lg:left-72 right-0 h-20 bg-eden-bg/30 backdrop-blur-md border-b border-white/5 z-30 flex items-center justify-between px-6 lg:px-10">
+    <nav className="fixed top-0 left-0 lg:left-72 right-0 h-20 bg-transparent border-b border-white/5 z-30 flex items-center justify-between px-6 lg:px-10">
       {/* Search Bar / Context Info */}
       <div className="flex items-center gap-4">
         <motion.button 
@@ -90,14 +90,7 @@ const Navbar: React.FC<NavbarProps> = ({
            <Menu size={20} />
         </motion.button>
         
-        <div className="hidden sm:flex items-center gap-3 px-4 py-2.5 bg-white/5 border border-white/5 rounded-2xl w-64 lg:w-80 group hover:border-white/10 transition-all">
-           <Search size={16} className="text-slate-500 group-hover:text-eden-accent transition-colors" />
-           <input 
-             type="text" 
-             placeholder={isEn ? "Global Neural Search..." : "بحث عالمي..."} 
-             className="bg-transparent border-none text-[11px] font-bold text-white placeholder:text-slate-600 focus:outline-none w-full"
-           />
-        </div>
+        
       </div>
 
       <div className="flex items-center gap-3">

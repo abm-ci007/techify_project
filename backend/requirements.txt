@@ -1,0 +1,16 @@
+Django
+django-cors-headers
+django-jazzmin
+djangorestframework
+djangorestframework-simplejwt
+
+celery
+django-celery-beat
+redis
+
+psycopg2-binary
+Pillow
+
+python-decouple
+python-dotenv
+requests

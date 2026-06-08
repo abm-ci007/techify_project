@@ -1,27 +1,20 @@
 import React, { useState, useEffect } from "react";
-// Added ArrowRight to the lucide-react imports
 import {
   User,
-  Bell,
   Zap,
   Trophy,
   Timer,
   Play,
-  ChevronRight,
   Clock,
-  ShieldCheck,
-  Medal,
   Award,
   BarChart,
-  X,
-  CheckCircle,
-  XCircle,
-  FileText,
   ArrowRight,
+  TrendingUp,
+  Target,
+  Layers
 } from "lucide-react";
 import { ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
-// Added missing motion import from framer-motion
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { DashboardData, Lang, Theme, ViewMode } from "../../types";
 import { api } from "../../api/client";
 import { Button, Card } from "../../components/UI";
@@ -49,13 +42,6 @@ const StudentDashboard: React.FC<DashboardProps> = ({
 
   const isEn = lang === "en";
 
-  // Handle clicking on a course to open CoursePlayer
-  const handleCourseClick = () => {
-    if (setView) {
-      setView(ViewMode.COURSE_PLAYER);
-    }
-  };
-
   useEffect(() => {
     api.courses.getDashboard().then(setData).catch(console.error);
     loadCriticalTasks();
@@ -65,20 +51,11 @@ const StudentDashboard: React.FC<DashboardProps> = ({
     setTasksLoading(true);
     try {
       const res = await api.courses.listTasks();
-      // Handle both paginated and non-paginated responses
       const tasks = Array.isArray(res) ? res : res.results || [];
-      // Filter only critical and high priority tasks
       const filtered = tasks
-        .filter(
-          (task: any) =>
-            task.priority === "critical" || task.priority === "high"
-        )
-        .sort((a: any, b: any) => {
-          if (a.priority === "critical") return -1;
-          if (b.priority === "critical") return 1;
-          return 0;
-        });
-      setCriticalTasks(filtered.slice(0, 5)); // Show top 5
+        .filter((task: any) => task.priority === "critical" || task.priority === "high")
+        .sort((a: any, b: any) => (a.priority === "critical" ? -1 : 1));
+      setCriticalTasks(filtered.slice(0, 5));
     } catch (error) {
       console.error("Failed to load critical tasks:", error);
     } finally {
@@ -88,268 +65,340 @@ const StudentDashboard: React.FC<DashboardProps> = ({
 
   if (!data)
     return (
-      <div className="pt-40 text-center text-slate-500 font-bold uppercase tracking-widest animate-pulse">
-        Syncing neural data...
+      <div className="min-h-screen flex items-center justify-center bg-[#050505]">
+        <div className="relative">
+          <div className="w-20 h-20 border-2 border-eden-accent/20 border-t-eden-accent rounded-full animate-spin"></div>
+          <div className="absolute inset-0 flex items-center justify-center text-[10px] font-black text-eden-accent animate-pulse uppercase">
+            Syncing
+          </div>
+        </div>
       </div>
     );
 
   const progressData = [
-    { name: "Completed", value: data.progress_percent || 75 },
-    { name: "Remaining", value: 100 - (data.progress_percent || 75) },
+    { name: "Completed", value: data.progress_percent || 0 },
+    { name: "Remaining", value: 100 - (data.progress_percent || 0) },
   ];
-  const COLORS = ["#22d3ee", "rgba(255, 255, 255, 0.05)"];
+  const COLORS = ["#22d3ee", "rgba(255, 255, 255, 0.03)"];
   const resumeCourse = data.active_courses?.[0];
 
   return (
-    <div className="pb-20 pt-32 px-6 lg:px-10 max-w-7xl mx-auto min-h-screen">
-      {/* Header Section */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6 mb-12">
+    <div className="pb-20 pt-32 px-6 lg:px-10 max-w-7xl mx-auto min-h-screen relative">
+      {/* Background Decorative Elements */}
+      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-eden-accent/5 blur-[150px] rounded-full -z-10 animate-pulse"></div>
+      <div className="absolute bottom-0 left-0 w-[300px] h-[300px] bg-blue-600/5 blur-[120px] rounded-full -z-10"></div>
+
+      {/* Header HUD */}
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-16">
         <Reveal>
-          <div className="flex items-center gap-5">
-            <div className="w-16 h-16 bg-gradient-to-tr from-eden-accent to-blue-500 rounded-2xl p-[1px]">
-              <div className="w-full h-full bg-eden-bg rounded-2xl flex items-center justify-center">
-                <User size={32} className="text-eden-accent" />
-              </div>
+          <div className="space-y-2">
+            <div className="flex items-center gap-3">
+              <div className="h-[2px] w-8 bg-eden-accent"></div>
+              <span className="text-eden-accent text-[10px] font-black uppercase tracking-[0.4em]">
+                {isEn ? "Neural Command Center" : "مركز التحكم العصبي"}
+              </span>
             </div>
-            <div>
-              <h1 className="text-3xl font-black text-white tracking-tighter">
-                {isEn ? "Workspace" : "مساحة العمل"}
-              </h1>
-              <p className="text-slate-500 text-xs font-bold uppercase tracking-widest">
-                {isEn ? "Active Session" : "جلسة نشطة"}
-              </p>
-            </div>
+            <h1 className="text-5xl font-black text-white tracking-tighter">
+              {isEn ? "Workspace" : "مساحة العمل"}<span className="text-eden-accent">.</span>
+            </h1>
           </div>
         </Reveal>
 
         <Reveal delay={0.1}>
-          <Button
-            variant="secondary"
-            className="!h-11 !px-6 text-xs"
-            onClick={() => setShowProgressModal(true)}
-          >
-            <BarChart size={18} />{" "}
-            {isEn ? "Performance Analytics" : "تحليلات الأداء"}
-          </Button>
+          <div className="flex items-center gap-4 bg-white/5 p-2 rounded-2xl border border-white/10 backdrop-blur-md">
+            <div className="px-4 py-2">
+              <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest leading-none mb-1">Status</p>
+              <div className="flex items-center gap-2">
+                <div className="w-2 h-2 bg-green-500 rounded-full animate-ping"></div>
+                <span className="text-white font-black text-sm uppercase">Online</span>
+              </div>
+            </div>
+            <Button
+              variant="secondary"
+              className="!bg-eden-accent !text-eden-bg !h-12 !px-6 font-black text-xs uppercase tracking-tighter hover:shadow-[0_0_20px_rgba(34,211,238,0.4)] transition-all"
+              onClick={() => setShowProgressModal(true)}
+            >
+              <BarChart size={18} className="mr-2" />
+              {isEn ? "Analytics" : "التحليلات"}
+            </Button>
+          </div>
         </Reveal>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <div className="lg:col-span-8 space-y-8">
+        {/* Left Column: Main Focus */}
+        <div className="lg:col-span-8 space-y-10">
+          
+          {/* Active Course - Hero Card */}
           <Reveal width="100%">
             {resumeCourse ? (
-              <Card
-                onClick={handleCourseClick}
-                className="relative overflow-hidden group !p-8 flex flex-col sm:flex-row items-center gap-8 border-eden-accent/20 hover:border-eden-accent/50 transition-all duration-500 cursor-pointer hover:shadow-lg hover:shadow-eden-accent/30"
+              <motion.div
+                whileHover={{ y: -5 }}
+                transition={{ duration: 0.4 }}
+                onClick={() => setView?.(ViewMode.COURSE_PLAYER)}
+                className="group relative bg-eden-card/40 border border-white/10 rounded-[2.5rem] p-8 md:p-10 cursor-pointer overflow-hidden backdrop-blur-xl transition-all hover:border-eden-accent/40 hover:shadow-[0_20px_50px_rgba(0,0,0,0.5)]"
               >
-                <div className="absolute top-0 right-0 w-64 h-64 bg-eden-accent/5 blur-[100px] pointer-events-none"></div>
+                {/* Decorative Internal Glow */}
+                <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-eden-accent/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700"></div>
+                
+                <div className="relative z-10 flex flex-col md:flex-row items-center gap-10">
+                  {/* Thumbnail Container */}
+                  <div className="relative w-full md:w-72 h-44 shrink-0 rounded-3xl overflow-hidden shadow-2xl border border-white/5">
+                    <img
+                      src={resumeCourse.thumbnail}
+                      className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110"
+                      alt=""
+                    />
+                    <div className="absolute inset-0 bg-eden-bg/20 group-hover:bg-transparent transition-colors duration-500"></div>
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <div className="w-16 h-16 bg-white/10 backdrop-blur-md rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 group-hover:scale-110 transition-all duration-500 border border-white/20">
+                        <Play size={30} className="text-white fill-current ml-1" />
+                      </div>
+                    </div>
+                  </div>
 
-                <div className="relative z-10 w-full sm:w-56 h-36 shrink-0 rounded-2xl overflow-hidden border border-white/5">
-                  <img
-                    src={resumeCourse.thumbnail}
-                    className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700"
-                    alt=""
-                  />
-                  <div className="absolute inset-0 flex items-center justify-center bg-eden-accent/20 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <Play size={40} className="text-eden-bg fill-current" />
+                  {/* Content */}
+                  <div className="flex-1 space-y-6">
+                    <div className="flex items-center gap-3">
+                      <span className="bg-eden-accent/10 text-eden-accent text-[9px] font-black px-3 py-1 rounded-full border border-eden-accent/20 uppercase tracking-widest">
+                        {isEn ? "In Progress" : "قيد التنفيذ"}
+                      </span>
+                      <div className="h-[1px] flex-1 bg-white/5"></div>
+                    </div>
+                    
+                    <h2 className="text-3xl md:text-4xl font-black text-white tracking-tighter leading-[0.9]">
+                      {resumeCourse.title}
+                    </h2>
+
+                    <div className="space-y-3">
+                      <div className="flex justify-between text-[10px] font-black uppercase tracking-widest text-slate-400">
+                        <span>{isEn ? "Neural Completion" : "نسبة الإنجاز"}</span>
+                        <span className="text-eden-accent">{resumeCourse.progress}%</span>
+                      </div>
+                      <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden p-[1px] border border-white/5">
+                        <motion.div
+                          initial={{ width: 0 }}
+                          animate={{ width: `${resumeCourse.progress}%` }}
+                          transition={{ duration: 1.5, ease: "circOut" }}
+                          className="h-full bg-gradient-to-r from-eden-accent via-blue-400 to-eden-accent rounded-full shadow-[0_0_15px_rgba(34,211,238,0.6)]"
+                        />
+                      </div>
+                    </div>
                   </div>
                 </div>
-                <div className="relative z-10 flex-1 w-full">
-                  <div className="flex justify-between mb-4">
-                    <span className="text-eden-accent text-[10px] font-black px-4 py-1.5 bg-eden-accent/10 rounded-xl border border-eden-accent/20 uppercase tracking-widest flex gap-2 items-center">
-                      <Zap size={14} />{" "}
-                      {isEn ? "Current Objective" : "الهدف الحالي"}
-                    </span>
-                  </div>
-                  <h2 className="text-2xl font-black text-white mb-4 tracking-tight leading-none">
-                    {resumeCourse.title}
-                  </h2>
-                  <div className="w-full bg-white/5 rounded-full h-2 mb-2">
-                    {/* Fixed: motion.div now has its import */}
-                    <motion.div
-                      initial={{ width: 0 }}
-                      animate={{ width: `${resumeCourse.progress}%` }}
-                      transition={{ duration: 1, ease: "easeOut" }}
-                      className="bg-eden-accent h-full rounded-full shadow-[0_0_15px_#22d3ee]"
-                    ></motion.div>
-                  </div>
-                  <div className="flex justify-between text-[10px] font-bold text-slate-500 uppercase tracking-widest">
-                    <span>
-                      {resumeCourse.progress}% {isEn ? "Complete" : "مكتمل"}
-                    </span>
-                    <span>{isEn ? "Module 4" : "الوحدة 4"}</span>
-                  </div>
-                </div>
-              </Card>
+              </motion.div>
             ) : (
-              <div className="p-8 text-slate-600 font-bold uppercase tracking-widest text-center border-2 border-dashed border-white/5 rounded-3xl">
-                {isEn ? "No active courses." : "لا توجد دورات نشطة."}
+              <div className="h-64 flex items-center justify-center border-2 border-dashed border-white/5 rounded-[2.5rem] text-slate-600 font-black uppercase tracking-widest text-sm bg-white/[0.01]">
+                {isEn ? "No missions active" : "لا توجد مهام نشطة"}
               </div>
             )}
           </Reveal>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
+          {/* Stats HUD Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <Reveal width="100%">
-              <Card className="flex items-center gap-6 h-full border-white/5 bg-gradient-to-br from-eden-card to-eden-bg">
-                <div className="w-28 h-28 relative">
+              <Card className="!bg-eden-card/30 backdrop-blur-md border-white/5 p-8 flex items-center gap-8 relative overflow-hidden group hover:border-eden-accent/20 transition-all">
+                <div className="relative w-32 h-32 flex-shrink-0">
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
                       <Pie
                         data={progressData}
-                        innerRadius={35}
-                        outerRadius={45}
+                        innerRadius={42}
+                        outerRadius={50}
                         dataKey="value"
                         stroke="none"
+                        cornerRadius={10}
                         startAngle={90}
                         endAngle={450}
                       >
-                        {progressData.map((e, i) => (
+                        {progressData.map((_, i) => (
                           <Cell key={i} fill={COLORS[i]} />
                         ))}
                       </Pie>
                     </PieChart>
                   </ResponsiveContainer>
-                  <div className="absolute inset-0 flex items-center justify-center font-black text-white text-lg">
-                    {data.progress_percent}%
+                  <div className="absolute inset-0 flex flex-col items-center justify-center">
+                    <span className="text-2xl font-black text-white leading-none tracking-tighter">{data.progress_percent}%</span>
+                    <span className="text-[7px] text-eden-accent font-black uppercase tracking-tighter">Mastery</span>
                   </div>
                 </div>
-                <div>
-                  <h3 className="font-bold text-white uppercase tracking-widest text-xs mb-1">
-                    {isEn ? "Total Mastery" : "الإتقان الكلي"}
-                  </h3>
-                  <p className="text-[10px] text-slate-500 font-bold leading-relaxed">
-                    {isEn
-                      ? "Advancing toward senior certification."
-                      : "التقدم نحو الشهادة العليا."}
+                <div className="space-y-2">
+                  <h3 className="text-xs font-black text-white uppercase tracking-[0.2em]">{isEn ? "Global Status" : "الوضع العام"}</h3>
+                  <p className="text-[10px] text-slate-500 font-bold leading-relaxed max-w-[150px]">
+                    {isEn ? "Your neural synchronization is above optimal levels." : "مزامنتك العصبية تتجاوز المستويات المثالية."}
                   </p>
+                  <div className="flex items-center gap-2 text-green-400 text-[10px] font-black">
+                    <TrendingUp size={12} /> +12% THIS WEEK
+                  </div>
                 </div>
               </Card>
             </Reveal>
-            <Reveal width="100%">
-              <div className="grid grid-rows-2 gap-4 h-full">
-                <Card className="flex items-center gap-4 !p-5 border-white/5">
-                  <Trophy size={20} className="text-amber-500" />
-                  <div className="font-black text-white text-lg">
-                    {data.average_quiz_score}%{" "}
-                    <span className="text-[10px] uppercase tracking-widest text-slate-500 ml-2">
-                      {isEn ? "Avg Grade" : "متوسط الدرجة"}
-                    </span>
+
+            <div className="grid grid-rows-2 gap-4">
+              <Reveal width="100%">
+                <div className="bg-white/5 border border-white/5 rounded-3xl p-6 flex items-center justify-between group hover:bg-white/10 transition-all cursor-default">
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 bg-amber-500/10 rounded-2xl flex items-center justify-center text-amber-500 border border-amber-500/20">
+                      <Trophy size={22} />
+                    </div>
+                    <div>
+                      <div className="text-2xl font-black text-white leading-none tracking-tighter">{data.average_quiz_score}%</div>
+                      <div className="text-[9px] font-black text-slate-500 uppercase tracking-widest mt-1">{isEn ? "Avg Efficiency" : "متوسط الكفاءة"}</div>
+                    </div>
                   </div>
-                </Card>
-                <Card className="flex items-center gap-4 !p-5 border-white/5">
-                  <Timer size={20} className="text-eden-accent" />
-                  <div className="font-black text-white text-lg">
-                    {data.total_hours_studied}h {data.total_minutes_studied}m{" "}
-                    <span className="text-[10px] uppercase tracking-widest text-slate-500 ml-2">
-                      {isEn ? "Air Time" : "وقت التعلم"}
-                    </span>
+                  <Target size={20} className="text-white/10 group-hover:text-amber-500/40 transition-colors" />
+                </div>
+              </Reveal>
+
+              <Reveal width="100%" delay={0.1}>
+                <div className="bg-white/5 border border-white/5 rounded-3xl p-6 flex items-center justify-between group hover:bg-white/10 transition-all cursor-default">
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 bg-eden-accent/10 rounded-2xl flex items-center justify-center text-eden-accent border border-eden-accent/20">
+                      <Timer size={22} />
+                    </div>
+                    <div>
+                      <div className="text-2xl font-black text-white leading-none tracking-tighter">
+                        {data.total_hours_studied}h {data.total_minutes_studied}m
+                      </div>
+                      <div className="text-[9px] font-black text-slate-500 uppercase tracking-widest mt-1">{isEn ? "Focus Time" : "وقت التركيز"}</div>
+                    </div>
                   </div>
-                </Card>
-              </div>
-            </Reveal>
+                  <Layers size={20} className="text-white/10 group-hover:text-eden-accent/40 transition-colors" />
+                </div>
+              </Reveal>
+            </div>
           </div>
 
+          {/* Certificates - Horizontal Luxury Scroll */}
           <Reveal width="100%">
-            <div>
-              <h3 className="text-sm font-black text-white mb-6 flex items-center gap-3 uppercase tracking-widest">
-                <Award className="text-eden-accent" size={18} />{" "}
-                {isEn ? "Achievements & Credentials" : "الإنجازات والشهادات"}
-              </h3>
-              {data.earned_certificates &&
-              data.earned_certificates.length > 0 ? (
+            <div className="space-y-6 pt-4">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-black text-white flex items-center gap-3 uppercase tracking-[0.3em]">
+                  <Award className="text-eden-accent" size={18} />
+                  {isEn ? "Credentials" : "الشهادات المحققة"}
+                </h3>
+                <div className="h-[1px] flex-1 mx-6 bg-white/5"></div>
+              </div>
+
+              {data.earned_certificates && data.earned_certificates.length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   {data.earned_certificates.map((cert) => (
-                    <Card
+                    <motion.div
                       key={cert.id}
-                      className="!p-5 border-white/5 flex gap-5 items-center group cursor-pointer hover:border-eden-accent/30 transition-all"
+                      whileHover={{ scale: 1.02 }}
+                      className="p-5 bg-eden-card/20 border border-white/5 rounded-[2rem] flex gap-5 items-center group cursor-pointer hover:border-eden-accent/30 transition-all relative overflow-hidden"
                     >
-                      <div className="w-20 h-14 bg-white/5 rounded-xl overflow-hidden shrink-0 border border-white/5">
-                        <img
-                          src={cert.image_url}
-                          alt="cert"
-                          className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all"
-                        />
+                      <div className="absolute inset-y-0 left-0 w-1 bg-eden-accent transform scale-y-0 group-hover:scale-y-100 transition-transform duration-500"></div>
+                      <div className="w-20 h-14 bg-eden-bg rounded-xl overflow-hidden shrink-0 border border-white/10 shadow-lg">
+                        <img src={cert.image_url} alt="" className="w-full h-full object-cover grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-500" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <h4 className="font-black text-white text-sm truncate uppercase tracking-tight">
+                        <h4 className="font-black text-white text-xs truncate uppercase tracking-tight group-hover:text-eden-accent transition-colors">
                           {cert.course_title}
                         </h4>
-                        <p className="text-[10px] font-bold text-slate-500 mt-1 uppercase tracking-widest">
-                          {cert.issued_at}
-                        </p>
+                        <p className="text-[9px] font-black text-slate-500 mt-1 uppercase tracking-widest">{cert.issued_at}</p>
                       </div>
-                      <div className="text-eden-accent opacity-0 group-hover:opacity-100 transition-opacity">
-                        {/* Fixed: ArrowRight now has its import */}
-                        <ArrowRight size={18} />
-                      </div>
-                    </Card>
+                      <ArrowRight size={16} className="text-white/20 group-hover:text-eden-accent transition-all transform group-hover:translate-x-1" />
+                    </motion.div>
                   ))}
                 </div>
               ) : (
-                <div className="p-12 text-center text-slate-600 text-[10px] font-black uppercase tracking-[0.3em] border-2 border-dashed border-white/5 rounded-3xl">
-                  {isEn ? "No credentials issued" : "لم يتم إصدار شهادات"}
+                <div className="p-16 text-center text-slate-600 text-[10px] font-black uppercase tracking-[0.5em] border-2 border-dashed border-white/5 rounded-[2rem] bg-white/[0.01]">
+                  {isEn ? "Scanning for achievements..." : "جاري فحص الإنجازات..."}
                 </div>
               )}
             </div>
           </Reveal>
         </div>
 
+        {/* Right Column: Alerts & Tasks */}
         <div className="lg:col-span-4 space-y-8">
-          <Reveal delay={0.2} width="100%">
-            <Card className="!p-0 overflow-hidden border-white/5">
-              <div className="p-6 border-b border-white/5 bg-white/5 font-black text-[10px] uppercase tracking-[0.2em] flex gap-3 text-white">
-                <Clock size={16} className="text-eden-accent" />{" "}
-                {isEn ? "Critical Tasks" : "المهام الحرجة"}
+          <Reveal delay={0.3} width="100%">
+            <div className="bg-eden-card/40 border border-white/10 rounded-[2.5rem] overflow-hidden backdrop-blur-md shadow-2xl">
+              <div className="p-6 border-b border-white/5 bg-white/5 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                   <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
+                   <span className="font-black text-[10px] uppercase tracking-[0.2em] text-white">
+                    {isEn ? "System Priorities" : "أولويات النظام"}
+                   </span>
+                </div>
+                <div className="text-[9px] font-black text-slate-500 bg-white/5 px-2 py-1 rounded tracking-tighter">
+                  V.2.0.4
+                </div>
               </div>
+              
               <div className="divide-y divide-white/5">
                 {tasksLoading ? (
-                  <div className="p-10 text-center text-[10px] font-bold uppercase tracking-widest text-slate-600 animate-pulse">
-                    {isEn ? "Loading tasks..." : "جاري تحميل المهام..."}
+                  <div className="p-12 text-center text-[10px] font-black uppercase tracking-widest text-slate-600 animate-pulse">
+                    Filtering Data...
                   </div>
                 ) : criticalTasks.length > 0 ? (
                   criticalTasks.map((t) => (
-                    <div
+                    <motion.div
                       key={t.id}
-                      className={`p-6 text-xs flex flex-col gap-2 group hover:bg-white/5 transition-colors cursor-pointer border-l-4 ${
-                        t.priority === "critical"
-                          ? "border-red-500"
-                          : "border-orange-500"
-                      }`}
+                      whileHover={{ x: 5 }}
+                      className="p-6 flex flex-col gap-3 group cursor-pointer hover:bg-white/[0.03] transition-colors relative"
                     >
-                      <div className="flex justify-between items-start">
-                        <span className="text-slate-300 font-bold group-hover:text-white flex-1">
+                      <div className="flex justify-between items-start gap-4">
+                        <span className="text-xs text-slate-300 font-bold leading-tight group-hover:text-white transition-colors">
                           {t.title}
                         </span>
-                        <span
-                          className={`text-[9px] font-black px-2 py-1 rounded whitespace-nowrap ml-2 ${
-                            t.priority === "critical"
-                              ? "bg-red-500/20 text-red-400"
-                              : "bg-orange-500/20 text-orange-400"
-                          }`}
-                        >
+                        <div className={`text-[8px] font-black px-2 py-1 rounded-md shrink-0 border ${
+                          t.priority === "critical" 
+                            ? "bg-red-500/10 text-red-400 border-red-500/20 shadow-[0_0_10px_rgba(239,68,68,0.2)]" 
+                            : "bg-orange-500/10 text-orange-400 border-orange-500/20"
+                        }`}>
                           {t.priority.toUpperCase()}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between mt-1">
+                        <div className="flex items-center gap-2 text-[9px] text-slate-500 font-black uppercase tracking-tighter">
+                          <Clock size={12} className="text-eden-accent" />
+                          <span>{new Date(t.due_date).toLocaleDateString()}</span>
+                        </div>
+                        <span className="text-[9px] text-white/20 group-hover:text-eden-accent transition-colors">
+                          VIEW TASK
                         </span>
                       </div>
-                      {t.course_title && (
-                        <span className="text-[9px] text-slate-500">
-                          {t.course_title}
-                        </span>
-                      )}
-                      {t.due_date && (
-                        <span className="text-eden-accent font-black text-[9px]">
-                          {isEn ? "Due:" : "الاستحقاق:"}{" "}
-                          {new Date(t.due_date).toLocaleDateString()}
-                        </span>
-                      )}
-                    </div>
+                    </motion.div>
                   ))
                 ) : (
-                  <div className="p-10 text-center text-[10px] font-bold uppercase tracking-widest text-slate-600">
-                    {isEn ? "Zero critical tasks" : "لا توجد مهام حرجة"}
+                  <div className="p-16 text-center space-y-4">
+                    <div className="w-12 h-12 bg-white/5 rounded-full flex items-center justify-center mx-auto border border-white/5">
+                      <Target className="text-slate-700" size={20} />
+                    </div>
+                    <p className="text-[9px] font-black uppercase tracking-widest text-slate-600 leading-relaxed">
+                      {isEn ? "All objectives secured" : "تم تأمين جميع الأهداف"}
+                    </p>
                   </div>
                 )}
               </div>
-            </Card>
+
+              {criticalTasks.length > 0 && (
+                <div className="p-4 bg-white/[0.02]">
+                  <Button variant="secondary" className="w-full !h-10 text-[10px] font-black uppercase tracking-widest border-white/5 hover:bg-white/5 transition-all">
+                    {isEn ? "Access Full Archive" : "الوصول للأرشيف الكامل"}
+                  </Button>
+                </div>
+              )}
+            </div>
+          </Reveal>
+
+          {/* Quick Tip / Notification Card */}
+          <Reveal delay={0.4} width="100%">
+            <div className="p-6 rounded-[2.5rem] bg-gradient-to-br from-eden-accent/20 to-blue-600/10 border border-eden-accent/20 relative overflow-hidden group">
+              <Zap className="absolute -right-2 -bottom-2 text-eden-accent/10 group-hover:text-eden-accent/20 transition-all" size={100} />
+              <div className="relative z-10 space-y-3">
+                <h4 className="text-white font-black text-xs uppercase tracking-widest flex items-center gap-2">
+                  <TrendingUp size={14} className="text-eden-accent" />
+                  Efficiency Boost
+                </h4>
+                <p className="text-[10px] text-slate-300 font-bold leading-relaxed">
+                  Students who study 20 mins daily are 40% more likely to complete their certification. Keep it up!
+                </p>
+              </div>
+            </div>
           </Reveal>
         </div>
       </div>
